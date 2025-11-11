@@ -93,7 +93,7 @@ extern "C" {
 				float V = p->data.speed;
 
 				int dt = game2->time.current - p->data.turn_time;
-				if(dt < TURN_LENGTH) {
+				if(dt < TURNLENGTH) {
 					float t = (float)dt / TURNLENGTH;
 
 					float vx = (1 - t) * game2->level->pAxis[p->data.last_dir].v[0] +
@@ -106,8 +106,14 @@ extern "C" {
 					 V * game2->level->pAxis[p->data.dir].v[1], 
 					 0);
 				}
-          // TODO: why should this be only for player 1?
-				if(i == 0) {
+          // TODO: why should this be only for player 1? - testing for all players 10/18/2025
+
+          // set speed and pitch shift
+          // only if the player is alive
+          // otherwise, leave it at the last value
+          // this avoids a sudden jump in pitch
+          // when the player respawns
+				if(i >= 0) {
 					if(p->data.boost_enabled) {
 						p3d->_speedShift = 1.2f;
 					} else {
@@ -118,18 +124,18 @@ extern "C" {
 					
           // TODO: try reenabling that, maybe even for all players
 
-//				if(i == 0) {
-//					if( dt < TURNLENGTH ) {
-//						float t = (float)dt / TURNLENGTH;
-//						float speedShift = ( 1 - t ) * 0.4 + t * 0.3;
-//						float pitchShift = ( 1 - t ) * 0.9 + t * 1.0;
-//						( (Sound::SourceEngine*) p3d )->_speedShift = speedShift;
-//						( (Sound::SourceEngine*) p3d )->_pitchShift = pitchShift;
-//					} else {
-//						( (Sound::SourceEngine*) p3d )->_speedShift = 0.3;
-//						( (Sound::SourceEngine*) p3d )->_pitchShift = 1.0;
-//					}
-//				}
+				if(i >= 0) {
+					if( dt < TURNLENGTH ) {
+						float t = (float)dt / TURNLENGTH;
+ 					  float speedShift = ( 1 - t ) * 0.4 + t * 0.3;
+						float pitchShift = ( 1 - t ) * 0.9 + t * 1.0;
+						( (Sound::SourceEngine*) p3d )->_speedShift = speedShift;
+						( (Sound::SourceEngine*) p3d )->_pitchShift = pitchShift;
+					} else {
+						( (Sound::SourceEngine*) p3d )->_speedShift = 0.3;
+						( (Sound::SourceEngine*) p3d )->_pitchShift = 1.0;
+					}
+				}
 
       }
     }
@@ -381,7 +387,7 @@ extern "C" {
       break;
     default:
       /* programmer error, but non-critical */
-      nebu_Log("[error] unkown sample %d: '%s'\n", number, name);
+      nebu_Log("[error] unknown sample %d: '%s'\n", number, name);
     }
   }
 }
